@@ -1,0 +1,645 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  /* Kunci lebar horizontal — blob dekoratif di Beranda posisinya absolute
+     dan sengaja "bleed" keluar batas .home, tanpa ini scrollbar horizontal
+     muncul di seluruh halaman */
+  overflow-x: hidden;
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  background: var(--color-cream);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-heading);
+  margin: 0 0 var(--space-sm);
+}
+
+p {
+  margin: 0 0 var(--space-sm);
+  line-height: 1.5;
+}
+
+a {
+  color: var(--color-teal);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-terracotta);
+}
+
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+input, select {
+  font-family: var(--font-body);
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes drawItem {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* App shell — nav ikut alur halaman (bukan sticky/fixed), pojok kanan-atas,
+   dropdown menimpa konten di bawahnya saat dibuka.
+   body/#app/.content adalah rantai flex 100vh: kalau isi .content pendek,
+   ketiganya (nav+content+footer) persis setinggi layar tanpa scroll; begitu
+   .content tumbuh (misal card hasil muncul), dia dorong tinggi total > 100vh
+   dan halaman baru scroll. */
+#app {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  /* min-height default (auto) sengaja dibiarkan — supaya kalau konten lebih
+     tinggi dari sisa layar, box ini ikut tumbuh (halaman scroll natural),
+     bukan malah dipaksa ngepas dan bikin isinya numpuk ke footer */
+}
+
+.content {
+  flex: 1 1 auto;
+  padding: var(--space-lg);
+}
+
+.content--centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.content--centered .card {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: left;
+}
+
+.content--fade-in {
+  animation: content-fade-in var(--duration-base) var(--ease-soft);
+}
+
+@keyframes content-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sidebar {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  padding: 20px 40px;
+  z-index: 20;
+  animation: fadeUp 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  box-sizing: border-box;
+}
+
+.sidebar__top {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.sidebar__top-row {
+  display: flex;
+}
+
+.sidebar__title {
+  flex: 1;
+  margin: 0;
+  background: var(--color-mint);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 22px;
+  height: 60px;
+  box-sizing: border-box;
+}
+
+.sidebar__title-link {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 24px;
+  letter-spacing: 0.15em;
+  color: var(--color-cream);
+  text-decoration: none;
+  transition: color var(--duration-fast) ease;
+}
+
+.sidebar__title-link:hover {
+  color: var(--color-teal-deep);
+}
+
+.sidebar__toggle {
+  background: var(--color-teal);
+  border: none;
+  cursor: pointer;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: background var(--duration-base) ease;
+}
+
+.sidebar__toggle:hover {
+  background: #1a6c79;
+}
+
+.hamburger,
+.hamburger::before,
+.hamburger::after {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: var(--color-cream);
+  border-radius: 2px;
+  transition: transform var(--duration-fast) var(--ease-soft), opacity var(--duration-fast) var(--ease-soft);
+}
+
+.hamburger {
+  position: relative;
+}
+
+.hamburger::before,
+.hamburger::after {
+  content: '';
+  position: absolute;
+  left: 0;
+}
+
+.hamburger::before { top: -6px; }
+.hamburger::after { top: 6px; }
+
+#sidebar-toggle[aria-expanded="true"] .hamburger {
+  transform: rotate(45deg);
+}
+
+#sidebar-toggle[aria-expanded="true"] .hamburger::before {
+  transform: rotate(90deg);
+  top: 0;
+}
+
+#sidebar-toggle[aria-expanded="true"] .hamburger::after {
+  opacity: 0;
+}
+
+/* Dropdown: display none<->flex (bukan max-height) supaya fadeIn/drawItem
+   restart tiap dibuka — menimpa konten (overlay), bukan mendorongnya */
+.sidebar__nav-wrapper {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  background: var(--color-mint);
+  z-index: 25;
+}
+
+.sidebar__nav-wrapper.is-open {
+  display: block;
+  animation: fadeIn 0.3s ease both;
+}
+
+.sidebar__nav-wrapper > .sidebar__nav {
+  list-style: none;
+  margin: 0;
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+}
+
+.sidebar__link {
+  display: block;
+  color: #1d5b63;
+  text-decoration: none;
+  font-family: var(--font-heading);
+  font-weight: 300;
+  font-size: 16px;
+  text-align: center;
+  transition: color 0.15s ease;
+  animation: drawItem 0.4s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.sidebar__link:hover {
+  color: var(--color-cream);
+  font-weight: 700;
+}
+
+.sidebar__link.is-active {
+  color: var(--color-cream);
+  font-weight: 700;
+}
+
+/* Card (component primitif, dipakai lintas modul) */
+.card {
+  max-width: 400px;
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 4px solid var(--color-teal);
+  border-radius: var(--radius-soft);
+  box-shadow: var(--shadow-soft);
+  padding: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+/* Card yang isinya tabel butuh napas lebih lebar biar kolomnya gak wrap.
+   overflow-x DIBATASI ke sini doang (bukan di .card umum) — kalau dipasang
+   di semua .card, overflow-y ikut kepaksa jadi "auto" (aturan spec CSS: kalau
+   satu sumbu di-set non-visible dan sumbu lain dibiarkan default, yang
+   default itu ikut jadi auto), dan itu bikin dropdown datepicker yang
+   position:absolute di card form jadi kejebak ke-scroll di dalam card. */
+.card:has(.tabel) {
+  max-width: 560px;
+  overflow-x: auto;
+}
+
+.card--result {
+  border-top-color: var(--color-terracotta);
+}
+
+/* Reveal fade-up saat card hasil muncul (Architecture §5.1) */
+.card--result {
+  animation: card-reveal var(--duration-base) var(--ease-soft);
+}
+
+@keyframes card-reveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.field {
+  margin-bottom: var(--space-sm);
+}
+
+.field label {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 0.85rem;
+  margin-bottom: 4px;
+  color: var(--color-ink);
+}
+
+/* Child combinator (bukan descendant) — sengaja biar gak nembus ke kontrol
+   nested di dalam .datepicker (month-select/year-input punya ukuran sendiri) */
+.field > input,
+.field > select {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 1rem;
+}
+
+/* Date picker custom (ganti native input type=date — bisa ditema & dibesarin) */
+.datepicker {
+  position: relative;
+}
+
+.datepicker__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.datepicker__value {
+  color: #9a9895;
+}
+
+.datepicker__value.has-value {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.datepicker__icon {
+  color: var(--color-teal);
+  font-size: 0.9rem;
+}
+
+.datepicker__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  width: 320px;
+  max-width: 90vw;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px rgba(75, 74, 72, 0.18);
+  padding: 16px 16px 20px;
+  animation: fadeUp 0.22s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.datepicker__panel-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin-bottom: 0.85rem;
+}
+
+.datepicker__month-select {
+  flex: 1;
+  padding: 0.5rem;
+  border: 1px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-surface);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+
+.datepicker__year-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+.datepicker__year-input {
+  width: 68px;
+  box-sizing: border-box;
+  padding: 0.5rem 0.4rem;
+  border: 1px solid var(--color-teal);
+  border-right: none;
+  border-radius: 4px 0 0 4px;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-ink);
+}
+
+.datepicker__year-toggle {
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal);
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+  padding: 0 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.datepicker__year-toggle .chevron {
+  font-size: 0.8rem;
+  color: var(--color-ink);
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.datepicker__year-toggle[aria-expanded="true"] .chevron {
+  transform: rotate(180deg);
+}
+
+.datepicker__year-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-teal);
+  border-radius: 4px;
+  box-shadow: 0 10px 24px rgba(75, 74, 72, 0.18);
+  z-index: 35;
+}
+
+.datepicker__year-item {
+  padding: 0.4rem 0.6rem;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.datepicker__year-item:hover {
+  background: var(--color-mint);
+}
+
+.datepicker__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 8px;
+}
+
+.datepicker__weekdays span {
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-graphite);
+}
+
+.datepicker__days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px 2px;
+}
+
+.datepicker__day {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font-family: var(--font-heading);
+  font-size: 0.95rem;
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: background var(--duration-fast) ease;
+}
+
+.datepicker__day:hover {
+  background: var(--color-mint);
+}
+
+.datepicker__day--empty {
+  cursor: default;
+}
+
+.datepicker__day--empty:hover {
+  background: none;
+}
+
+.datepicker__day--today {
+  border: 1px solid var(--color-teal);
+}
+
+.datepicker__day--selected {
+  background: var(--color-teal);
+  color: var(--color-cream);
+  font-weight: 700;
+}
+
+.datepicker__ok {
+  flex-shrink: 0;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--color-teal);
+  color: var(--color-cream);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: filter var(--duration-fast) ease, opacity var(--duration-fast) ease;
+}
+
+.datepicker__ok:hover {
+  filter: brightness(0.92);
+}
+
+.datepicker__ok:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn {
+  display: inline-block;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 4px;
+  background: var(--color-teal);
+  color: var(--color-cream);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: filter var(--duration-fast) var(--ease-soft);
+}
+
+.btn:hover {
+  filter: brightness(0.92);
+}
+
+/* Tabel sederhana (component primitif, dipakai lintas modul) */
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+}
+
+.tabel caption {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-ink);
+  margin-bottom: var(--space-sm);
+  font-size: 0.85rem;
+}
+
+.tabel th,
+.tabel td {
+  padding: 0.45rem 0.5rem;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tabel th {
+  color: var(--color-graphite);
+  font-weight: 500;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tabel td:last-child,
+.tabel th:last-child {
+  text-align: right;
+}
+
+.tabel tbody tr:nth-child(even) {
+  background: var(--color-cream);
+}
+
+.tabel tr.is-current {
+  background: var(--color-mint);
+}
+
+.tabel tr.is-current td {
+  font-weight: 700;
+  color: var(--color-teal-deep);
+}
+
+@media (max-width: 1100px) {
+  .sidebar {
+    padding: 20px 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .content {
+    padding: var(--space-sm) var(--space-sm) var(--space-md);
+  }
+}
+
+/* Footer */
+.site-footer {
+  position: relative;
+  text-align: center;
+  padding: 40px 20px 32px;
+}
+
+.site-footer__inner {
+  font-family: var(--font-heading);
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--color-ink);
+}
+
+.site-footer__brand {
+  color: #7fb2c4;
+}
+
+.site-footer__credit-link {
+  color: var(--color-terracotta);
+}

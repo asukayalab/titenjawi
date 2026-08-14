@@ -1,0 +1,40 @@
+:root {
+  /* Palet dasar (revisi — lihat referensi mockup) */
+  --color-cream: #f9f7ef;
+  --color-tan: #eee3d2;
+  --color-terracotta: #bb7051;
+  --color-mint: #b6d6d5;
+  --color-ink: #4b4a48;
+  --color-teal: #207f8f;
+  --color-gold: #a68c60;
+  --color-graphite: #5a5955;
+
+  /* Varian teks — teal & terracotta asli gak lolos kontras WCAG AA (~4.3:1 &
+     ~3.5:1) buat teks normal, jadi ada varian gelap khusus teks/tombol.
+     Warna asli tetap dipakai bebas buat background besar & border/aksen. */
+  --color-teal-deep: #1a6f7d;
+  --color-terracotta-deep: #96553d;
+
+  --color-surface: #ffffff;
+  --color-border: #e4dbcb;
+
+  /* Tipografi */
+  --font-heading: 'Roboto Mono', 'SFMono-Regular', monospace;
+  --font-body: 'Roboto', system-ui, sans-serif;
+
+  /* Bentuk & shadow */
+  --radius-soft: 10px;
+  --shadow-soft: 0 4px 14px rgba(74, 64, 56, 0.08);
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1.25rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+
+  /* Motion */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 250ms;
+}
